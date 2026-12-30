@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZCursor</title>
+  <link rel="icon" type="image/png" href="/static/skydive-logo.png" />
+  <link rel="stylesheet" href="/static/pill.css" />
+</head>
+<body>
+  <div class="companion" id="companionRoot">
+    <!-- Top Floating Custom Mouse Logo + Hover Close Button (sibling, NOT inside drag region) -->
+    <div class="orb-stage" id="orbStage">
+      <button class="close-orb" id="closeBtn" title="Hide ZCursor (Alt+Space to summon)" aria-label="Close">
+        <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/>
+        </svg>
+      </button>
+
+      <div class="logo-orb pywebview-drag-region" id="logoOrb" title="Drag ZCursor · Click status pill to type or switch settings">
+        <img class="logo-img" id="logoImg" src="/static/skydive-logo.png" alt="ZCursor" draggable="false" />
+      </div>
+
+      <!-- Tucked Frosted Status Pill overlapping bottom edge of cloud -->
+      <div class="status-pill" id="statusPill">
+        <button class="status-label-btn" id="drawerToggleBtn" title="Click to type or open quick controls (Ctrl+K)">
+          <span id="statusText">Ready</span>
+        </button>
+        <button class="pill-action-btn" id="micStopBtn" title="Start / stop live voice (Ctrl+D)" aria-label="Voice or Stop">
+          <span class="stop-square hidden" id="stopSquare"></span>
+          <span class="mic-dot" id="micDot"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Amber Warning Pill (auto-shown when escalating to Helium Medium) -->
+    <div class="warn-pill hidden" id="warnPill" role="status">
+      <span class="warn-dot"></span>
+      <span id="warnText">Using Helium Medium for this deep task — might be slower.</span>
+    </div>
+
+    <!-- Floating Pure-White Speech Bubble + Circular Tail Dot -->
+    <div class="bubble-row hidden" id="bubbleRow">
+      <div class="speech-bubble" id="speechBubble">
+        <span id="bubbleText"></span>
+      </div>
+      <span class="tail-dot" aria-hidden="true"></span>
+    </div>
+
+    <!-- Inline Calm Safety Confirmation Pill -->
+    <div class="confirm-card hidden" id="confirmStrip">
+      <strong id="confirmTitle">Allow sensitive action?</strong>
+      <span id="confirmReason"></span>
+      <div class="confirm-btns">
+        <button class="c-deny" id="confirmDenyBtn">Cancel</button>
+        <button class="c-ok" id="confirmApproveBtn">Allow</button>
+      </div>
+    </div>
+
+    <!-- Minimal Hidden-by-Default Command & Settings Drawer -->
+    <div class="mini-drawer hidden" id="miniDrawer">
+      <div class="input-row">
+        <input
+          id="promptInput"
+          class="cmd-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Type a command…"
+        />
+        <button class="send-btn" id="sendBtn" title="Run (Enter)" aria-label="Run">↵</button>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="seg" role="group" aria-label="Mode">
+          <button class="seg-btn active" id="modeActBtn" title="Drive with instant reflexes &amp; own cursor">Drive</button>
+          <button class="seg-btn" id="modeGuideBtn" title="Highlight targets only">Guide</button>
+        </div>
+
+        <button class="mini-chip active" id="ttsBtn" title="Toggle voice replies (TTS)">TTS</button>
+        <button class="mini-chip active" id="pinBtn" title="Always on top">Pin</button>
+        <button class="mini-chip" id="cockpitBtn" title="Open full Studio window">Studio</button>
+        <button class="mini-chip danger" id="quitBtn" title="Quit ZCursor">Quit</button>
+      </div>
+
+      <div class="select-grid">
+        <label class="mini-field">
+          <span>Model</span>
+          <select id="modelSelect"></select>
+        </label>
+        <label class="mini-field">
+          <span>Effort</span>
+          <select id="effortSelect">
+            <option value="LOW">Low (Fastest)</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+            <option value="XHIGH">XHigh</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="select-grid">
+        <label class="mini-field">
+          <span>Mic</span>
+          <select id="micSelect">
+            <option value="">Auto (Ingenic)</option>
+          </select>
+        </label>
+        <label class="mini-field">
+          <span>Provider</span>
+          <select id="providerSelect">
+            <option value="agy">agy (no key)</option>
+            <option value="gemini_api">Gemini API</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="check-row">
+        <label class="chk"><input type="checkbox" id="autoDeepToggle" checked /> Auto Helium Medium for deep tasks</label>
+        <label class="chk"><input type="checkbox" id="ownInputToggle" checked /> Own cursor</label>
+        <label class="chk"><input type="checkbox" id="overlayToggle" checked /> Overlays</label>
+      </div>
+
+      <div class="drawer-foot">
+        <span id="metaMetrics">gemini-helium-low</span>
+        <span>Ctrl+K toggle · Esc×2 stop</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/pill.js"></script>
+</body>
+</html>

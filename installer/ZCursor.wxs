@@ -1,0 +1,63 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="ZCursor"
+    Manufacturer="zyragentai"
+    Version="1.0.0.0"
+    UpgradeCode="8F4A2E71-9D3B-4C6A-B1E2-7A9C5D0E3F12"
+    Scope="perUser"
+    Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of ZCursor is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="ZCursorIcon.ico" SourceFile="static\zcursor.ico" />
+    <Property Id="ARPPRODUCTICON" Value="ZCursorIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/zyragentai/ZCursor" />
+
+    <Feature Id="MainFeature" Title="ZCursor" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentRef Id="StartMenuShortcutComponent" />
+      <ComponentRef Id="DesktopShortcutComponent" />
+    </Feature>
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="ZCursor" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="ZCursor" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="ZCursorExeComponent" Guid="5A3D1B29-7C4E-4A92-B6E0-1F8D9C2A4E55">
+        <File Id="ZCursorExe" Source="dist\ZCursor.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Component Id="StartMenuShortcutComponent" Directory="ApplicationProgramsFolder" Guid="7C9E2A41-3B5D-4F18-9A6C-2E4D8B1F0A77">
+      <Shortcut
+        Id="StartMenuShortcut"
+        Name="ZCursor"
+        Description="ZCursor floating desktop AI co-pilot"
+        Target="[INSTALLFOLDER]ZCursor.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="ZCursorIcon.ico" />
+      <RemoveFolder Id="CleanStartMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\zyragentai\ZCursor" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcutComponent" Directory="DesktopFolder" Guid="9E1B4C63-8D2F-4E70-A5B1-3C7F6D9E2B88">
+      <Shortcut
+        Id="DesktopShortcut"
+        Name="ZCursor"
+        Description="ZCursor floating desktop AI co-pilot"
+        Target="[INSTALLFOLDER]ZCursor.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="ZCursorIcon.ico" />
+      <RegistryValue Root="HKCU" Key="Software\zyragentai\ZCursor" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Package>
+</Wix>

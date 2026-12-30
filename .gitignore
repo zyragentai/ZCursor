@@ -1,0 +1,27 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build & packaging outputs
+build/
+dist/
+*.spec
+*.msi
+*.exe
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db

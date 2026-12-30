@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZCursor · Studio</title>
+  <link rel="icon" type="image/png" href="/static/skydive-logo.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Editorial Navigation & Telemetry Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="/static/skydive-logo.png" class="brand-logo" alt="ZCursor" />
+          <span class="status-dot" id="statusDot"></span>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">ZCursor</span>
+          <span class="brand-status" id="statusText">Connecting…</span>
+        </div>
+        <button class="model-chip" id="modelChipBtn" title="Switch provider, model, or thinking effort">
+          <span class="chip-dot"></span>
+          <span id="modelChipLabel">agy · gemini-helium · LOW</span>
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>
+        </button>
+        <span class="demo-badge hidden" id="demoBadge">Demo</span>
+      </div>
+
+      <div class="telemetry-strip" aria-label="Live latency telemetry">
+        <div class="metric"><span class="m-label">TTFT</span><span class="m-val" id="mTtft">—</span></div>
+        <div class="metric"><span class="m-label">GRAB</span><span class="m-val" id="mGrab">—</span></div>
+        <div class="metric"><span class="m-label">ENC</span><span class="m-val" id="mEnc">—</span></div>
+        <div class="metric"><span class="m-label">ACT</span><span class="m-val" id="mAct">—</span></div>
+        <div class="metric"><span class="m-label">KB</span><span class="m-val" id="mKb">—</span></div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-line hidden" id="backToPillBtn" title="Return to floating always-on-top ZCursor companion">Floating Pill</button>
+        <button class="btn-line" id="nativeOverlayBtn" title="Toggle click-through Windows desktop overlay">Overlay</button>
+        <button class="btn-line" id="clearAnnBtn" title="Clear on-screen markers">Clear</button>
+        <button class="btn-line" id="resetBtn" title="Start a fresh session">Reset</button>
+        <button class="btn-navy" id="settingsBtn" title="Model, Provider &amp; Speed settings">Settings</button>
+      </div>
+    </header>
+
+    <!-- Main Architectural Grid Workspace -->
+    <main class="workspace">
+      <!-- Live Desktop Stage framed on soft daylight horizon backdrop -->
+      <section class="stage-wrap">
+        <div class="stage-frame">
+          <span class="reg-dot tl"></span>
+          <span class="reg-dot tr"></span>
+          <span class="reg-dot bl"></span>
+          <span class="reg-dot br"></span>
+
+          <div class="stage-card" id="stageCard">
+            <img id="screenFeed" class="screen-feed" alt="Live desktop feed" />
+            <div class="stage-placeholder" id="stagePlaceholder">
+              <div class="spinner"></div>
+              <div>Warming screen buffer…</div>
+            </div>
+
+            <!-- Normalized 0..1000 SVG overlay matching Gemini coordinate space -->
+            <svg id="overlaySvg" class="overlay-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+              <g id="annotationsLayer"></g>
+              <g id="cursorLayer"></g>
+            </svg>
+
+            <!-- Amber Warning Banner for Helium Medium deep-task escalation -->
+            <div class="model-warn-banner hidden" id="modelWarnBanner" role="status">
+              <span class="warn-dot"></span>
+              <span id="modelWarnText">Using Helium Medium for this deep task — might be slower.</span>
+            </div>
+
+            <!-- Calm Amber Safety Confirmation Card -->
+            <div class="confirm-modal hidden" id="confirmModal" role="dialog" aria-modal="true">
+              <div class="confirm-badge">Paused · You're in charge</div>
+              <h3 id="confirmTitle">Allow sensitive action?</h3>
+              <p id="confirmReason"></p>
+              <div class="confirm-actions">
+                <button class="btn-line" id="confirmDenyBtn">Cancel</button>
+                <button class="btn-navy" id="confirmApproveBtn">Allow now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile White Floating Command Bar -->
+        <div class="pill-dock">
+          <div class="skydive-pill" id="skydivePill">
+            <div class="seg-toggle" role="group" aria-label="Interaction mode">
+              <button class="seg-btn active" data-mode="guide" id="modeGuideBtn" title="Highlight targets on screen only">Guide</button>
+              <button class="seg-btn" data-mode="act" id="modeActBtn" title="Drive desktop with ZCursor's own cursor &amp; keyboard">Drive</button>
+            </div>
+
+            <button class="speed-pill" id="speedToggleBtn" title="Toggle Fast vs Balanced capture profile">
+              <span id="speedLabel">Fast</span>
+            </button>
+
+            <button class="mic-btn" id="micBtn" title="Voice command (Ctrl+D) · Shift+Click for raw audio to agy">
+              <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="mic-label" id="micLabel">Voice</span>
+            </button>
+
+            <input
+              id="promptInput"
+              class="pill-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Tell ZCursor what to point out or do…"
+            />
+
+            <button class="send-btn" id="sendBtn" title="Run command (Enter)">Run</button>
+            <button class="stop-btn hidden" id="stopBtn" title="Halt immediately (Esc ×2 anywhere)">Stop</button>
+          </div>
+          <div class="pill-subbar">
+            <span id="subbarStatus">Ready · Press <kbd>Esc</kbd> twice anywhere to stop · <kbd>Ctrl+D</kbd> for voice</span>
+            <span id="screenResLabel" class="mono-muted"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Activity & Step Log Panel -->
+      <aside class="rail">
+        <div class="rail-header">
+          <span>Session Log</span>
+          <span class="rail-hint" id="warmupBadge">agy ACP</span>
+        </div>
+
+        <div class="quick-prompts" id="quickPrompts">
+          <button class="qp-chip" data-prompt="Show me where the main controls are on this screen">Point out controls</button>
+          <button class="qp-chip" data-prompt="Open a new browser tab and search for weather">Search web</button>
+          <button class="qp-chip" data-prompt="Delete the draft and send it now">Test safety check</button>
+        </div>
+
+        <div class="feed-list" id="feedList">
+          <div class="empty-feed">
+            Speak or type a command. In <strong>Guide</strong> mode ZCursor marks targets on your screen; switch to <strong>Drive</strong> to let ZCursor operate apps with its own cursor and keyboard.
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Slide-Over Paper Settings Drawer -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="settingsDrawer" aria-label="Settings">
+    <div class="drawer-head">
+      <h2>Settings</h2>
+      <button class="icon-close" id="closeDrawerBtn" aria-label="Close settings">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="field">
+        <label for="providerSelect">Backend Provider</label>
+        <select id="providerSelect">
+          <option value="agy">Antigravity CLI (agy · zero API key)</option>
+          <option value="gemini_api">Direct Gemini REST API (HTTP/2 + API Key)</option>
+        </select>
+        <small class="hint" id="providerHint">Uses your signed-in Antigravity account with inline image &amp; audio streaming.</small>
+      </div>
+
+      <div class="field">
+        <label for="modelSelect">Model</label>
+        <select id="modelSelect"></select>
+        <small class="hint" id="modelNotes"></small>
+      </div>
+
+      <div class="field">
+        <label for="customModelInput">Custom Model ID</label>
+        <div class="inline-row">
+          <input id="customModelInput" type="text" placeholder="e.g. gemini-helium" />
+          <button class="btn-line" id="applyCustomModelBtn">Apply</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Thinking Effort</label>
+        <div class="think-grid" id="thinkGrid">
+          <button class="think-btn" data-level="LOW">Low</button>
+          <button class="think-btn" data-level="MEDIUM">Med</button>
+          <button class="think-btn" data-level="HIGH">High</button>
+          <button class="think-btn" data-level="XHIGH">XHigh</button>
+        </div>
+        <small class="hint"><code>Low</code> minimizes thinking tokens for lowest TTFT on Gemini Helium.</small>
+      </div>
+
+      <div class="field">
+        <label for="apiKeyInput">Gemini API Key (Direct REST mode)</label>
+        <div class="inline-row">
+          <input id="apiKeyInput" type="password" placeholder="AIza… (stored in local .env)" />
+          <button class="btn-navy" id="saveKeyBtn">Save</button>
+        </div>
+        <small class="hint" id="apiKeyStatus">Checking key status…</small>
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <span>
+            <strong>Auto-escalate deep tasks to Helium Medium</strong>
+            <small>Warns you first, runs harder tasks on Medium, then returns to Helium Low.</small>
+          </span>
+          <input type="checkbox" id="autoDeepToggle" checked />
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <strong>Confirm Sensitive Actions</strong>
+            <small>Pause for approval before sending, deleting, or submitting.</small>
+          </span>
+          <input type="checkbox" id="confirmToggle" checked />
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <strong>ZCursor Own Mouse &amp; Keyboard</strong>
+            <small>Dedicated sky-blue AI cursor + keycap HUD; restores your mouse in &lt;1ms.</small>
+          </span>
+          <input type="checkbox" id="ownInputToggle" checked />
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <strong>On-Screen Desktop Overlay</strong>
+            <small>Draw markers and AI cursor directly over real Windows apps.</small>
+          </span>
+          <input type="checkbox" id="overlayToggle" />
+        </label>
+
+        <label class="toggle-row">
+          <span>
+            <strong>Demo Simulation Mode</strong>
+            <small>Preview overlays and safety gates locally without model calls.</small>
+          </span>
+          <input type="checkbox" id="demoToggle" />
+        </label>
+      </div>
+
+      <div class="bench-box">
+        <div class="bench-head">
+          <span>Capture &amp; Encode Benchmark</span>
+          <button class="btn-line" id="runBenchBtn">Run 3×</button>
+        </div>
+        <pre id="benchOut" class="bench-out">Click "Run 3×" to measure live BGRX grab + JPEG encode latency.</pre>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
